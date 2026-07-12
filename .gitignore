@@ -1,0 +1,59 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*token*
+*secret*
+*credentials*
+*.key
+*.pem
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+.recovery-venv/
+.build-venv/
+.learnings/
+*.egg-info/
+
+# JavaScript and framework caches
+node_modules/
+.cache/
+.turbo/
+.next/cache/
+
+# Build and release output
+dist/
+build/
+release/
+release-assets/
+target/
+bin/
+obj/
+*.spec
+
+# Reverse-engineering intermediates
+*_extracted/
+.recovery/
+
+# Logs and temporary files
+logs/
+*.log
+tmp/
+temp/
+*.bak
+*.backup
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

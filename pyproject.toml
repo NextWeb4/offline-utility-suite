@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "offline-utility-suite"
+version = "1.0.0"
+description = "Offline Windows folder protection and SRT subtitle utilities"
+readme = "README.md"
+requires-python = ">=3.12,<3.15"
+license = { file = "LICENSE" }
+authors = [
+  { name = "HaoXiang Huang", email = "didadida1688@gmail.com" },
+]
+dependencies = [
+  "cryptography==49.0.0",
+  "tkinterdnd2==0.6.2",
+]
+
+[project.urls]
+Homepage = "https://nextweb4.github.io/"
+Repository = "https://github.com/NextWeb4/offline-utility-suite"
+
+[project.gui-scripts]
+folder-locker = "folder_locker.app:main"
+srt-dedupe = "srt_dedupe.app:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]

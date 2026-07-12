@@ -1,0 +1,45 @@
+name: Build and publish release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  windows-release:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install build dependencies
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Test and build
+        shell: powershell
+        run: .\scripts\build.ps1 -Python python
+
+      - name: Validate package structure and metadata
+        shell: powershell
+        run: .\tests\run_ui_smoke.ps1 -SkipLaunch
+
+      - name: Publish GitHub Release
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          if (gh release view $tag --repo "${{ github.repository }}" 2>$null) {
+            gh release upload $tag release-assets/* --clobber --repo "${{ github.repository }}"
+          } else {
+            gh release create $tag release-assets/* --repo "${{ github.repository }}" --title "Initial Clean Release v1.0.0" --notes-file RELEASE_NOTES.md
+          }

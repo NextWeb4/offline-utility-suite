@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SRT Subtitle Comparison Editor</title>
+<style>
+:root {
+  --bg: #0d0f11;
+  --surface: #14171b;
+  --surface2: #1a1e24;
+  --border: #252a33;
+  --border-focus: #3d4550;
+  --text: #c8ccd4;
+  --text-dim: #6b7280;
+  --text-bright: #e8ecf2;
+  --amber: #d4912a;
+  --amber-dim: #a06e1a;
+  --accent: #3b82f6;
+  --accent-dim: #1d4ed8;
+  --green: #22c55e;
+  --green-dim: #15803d;
+  --red: #ef4444;
+  --red-dim: #991b1b;
+  --diff-bg: rgba(212,145,42,0.08);
+  --font-mono: 'JetBrains Mono','Cascadia Code','Fira Code','Consolas',monospace;
+  --font-sans: 'Outfit','DM Sans','Inter',system-ui,sans-serif;
+  --font-sub: 'Noto Serif SC','Source Serif 4',Georgia,serif;
+  --radius: 6px;
+  --radius-sm: 4px;
+  --transition: 150ms ease;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+
+body{
+  background:var(--bg);color:var(--text);
+  font-family:var(--font-sans);font-size:13px;line-height:1.5;
+  display:flex;flex-direction:column;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:'';position:fixed;inset:0;
+  background:radial-gradient(ellipse at 20% 50%,rgba(212,145,42,.03) 0%,transparent 50%),
+             radial-gradient(ellipse at 80% 20%,rgba(59,130,246,.03) 0%,transparent 40%);
+  pointer-events:none;z-index:0;
+}
+
+.toolbar{
+  position:relative;z-index:1;display:flex;align-items:center;gap:8px;
+  padding:8px 12px;background:var(--surface);border-bottom:1px solid var(--border);
+  min-height:44px;flex-shrink:0;overflow-x:auto;
+}
+.toolbar .brand{font-family:var(--font-mono);font-weight:700;font-size:14px;color:var(--amber);letter-spacing:-.02em;margin-right:8px;user-select:none}
+.toolbar .sep{width:1px;height:20px;background:var(--border);margin:0 4px}
+
+.btn{
+  display:inline-flex;align-items:center;gap:5px;padding:5px 10px;
+  font-size:12px;font-family:var(--font-sans);font-weight:500;
+  border:1px solid var(--border);border-radius:var(--radius-sm);
+  background:var(--surface2);color:var(--text);cursor:pointer;
+  white-space:nowrap;transition:all var(--transition);user-select:none;
+}
+.btn:hover{background:#1e2430;border-color:var(--border-focus);color:var(--text-bright)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#2563eb;border-color:#2563eb}
+.btn.warn{background:var(--amber);border-color:var(--amber);color:#000}
+.btn.warn:hover{background:#e59b30}
+.btn.danger{background:transparent;border-color:var(--red-dim);color:var(--red)}
+.btn.danger:hover{background:var(--red-dim);border-color:var(--red);color:#fff}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.ghost:hover{background:var(--surface2);border-color:var(--border)}
+.btn svg{width:14px;height:14px;flex-shrink:0}
+.btn .kbd{font-size:10px;opacity:.5;margin-left:2px}
+
+.stats{margin-left:auto;display:flex;gap:12px;font-size:11px;color:var(--text-dim);font-family:var(--font-mono)}
+.stats span{color:var(--amber);font-weight:600}
+
+.main{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+.col-headers{display:flex;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0}
+.col-headers>div{
+  padding:6px 10px;font-size:11px;font-weight:600;text-transform:uppercase;
+  letter-spacing:.04em;color:var(--text-dim);border-right:1px solid var(--border);
+  display:flex;align-items:center;gap:4px;
+}
+.col-idx{width:52px;flex-shrink:0;justify-content:center}
+.col-time{width:108px;flex-shrink:0}
+.col-time-end{width:108px;flex-shrink:0}
+.col-text{flex:1;min-width:200px}
+.col-text-edited{flex:1;min-width:200px;border-right:none!important}
+
+.scroll-wrap{flex:1;overflow-y:auto;overflow-x:hidden;position:relative}
+.scroll-wrap::-webkit-scrollbar{width:6px}
+.scroll-wrap::-webkit-scrollbar-track{background:transparent}
+.scroll-wrap::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.scroll-wrap::-webkit-scrollbar-thumb:hover{background:var(--border-focus)}
+
+.row{display:flex;border-bottom:1px solid rgba(37,42,51,.5);min-height:36px;position:relative}
+.row:hover{background:rgba(255,255,255,.015)}
+.row.focused{background:rgba(59,130,246,.06)}
+.row.focused::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
+.row.diff{background:var(--diff-bg)}
+.row.diff::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--amber)}
+.row.diff.focused::after{z-index:1}
+.row.diff.focused::before{background:var(--accent)}
+
+.cell{padding:5px 10px;display:flex;align-items:flex-start;border-right:1px solid rgba(37,42,51,.3);overflow:hidden}
+.cell:last-child{border-right:none}
+.cell-idx{width:52px;flex-shrink:0;justify-content:center;align-items:center;font-family:var(--font-mono);font-size:11px;color:var(--text-dim);user-select:none}
+.cell-time{width:108px;flex-shrink:0;font-family:var(--font-mono);font-size:12px;color:var(--amber);user-select:none}
+.cell-time.dirty{color:var(--green)}
+.cell-time.invalid{color:var(--red)}
+.cell-text{flex:1;min-width:200px;font-family:var(--font-sub);font-size:13px;line-height:1.6;color:var(--text-bright);white-space:pre-wrap;word-break:break-word}
+.cell-text-edited{flex:1;min-width:200px;font-family:var(--font-sub);font-size:13px;line-height:1.6;white-space:pre-wrap;word-break:break-word;background:rgba(212,145,42,.03);outline:none;caret-color:var(--amber)}
+.cell-text-edited[contenteditable]:focus{background:var(--surface2);outline:1px solid var(--amber);outline-offset:-1px;color:#fff}
+.cell-text-edited:empty::before{content:var(--edit-placeholder,'双击编辑…');color:var(--text-dim);font-style:italic}
+.cell-time[contenteditable]:focus{background:var(--surface2);outline:1px solid var(--accent);outline-offset:-1px;color:#fff;caret-color:var(--accent)}
+
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--text-dim);gap:12px}
+.empty-state svg{width:48px;height:48px;opacity:.3}
+.empty-state p{font-size:14px}
+
+.drop-overlay{position:fixed;inset:0;background:rgba(13,15,17,.92);z-index:100;display:flex;align-items:center;justify-content:center;border:3px dashed var(--amber);border-radius:16px;margin:16px;pointer-events:none;opacity:0;transition:opacity .2s}
+.drop-overlay.active{opacity:1}
+.drop-overlay span{font-size:20px;font-weight:600;color:var(--amber);font-family:var(--font-mono)}
+
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--surface2);border:1px solid var(--border-focus);padding:8px 16px;border-radius:var(--radius);font-size:12px;color:var(--text-bright);z-index:200;opacity:0;transition:all .25s ease;pointer-events:none;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:150;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.modal-overlay.active{opacity:1;pointer-events:auto}
+.modal{background:var(--surface);border:1px solid var(--border-focus);border-radius:var(--radius);padding:20px;width:360px;box-shadow:0 16px 60px rgba(0,0,0,.6)}
+.modal h3{font-size:14px;margin-bottom:12px;color:var(--text-bright)}
+.modal .field{margin-bottom:10px}
+.modal label{display:block;font-size:11px;color:var(--text-dim);margin-bottom:4px}
+.modal input,.modal select{width:100%;padding:6px 10px;font-size:13px;font-family:var(--font-mono);background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text-bright);outline:none}
+.modal select{font-family:var(--font-sans)}
+.modal input:focus{border-color:var(--accent)}
+.modal .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+
+.search-bar{display:flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:2px 8px;max-width:280px;width:100%}
+.search-bar svg{width:14px;height:14px;opacity:.4;flex-shrink:0}
+.search-bar input{flex:1;background:none;border:none;outline:none;color:var(--text-bright);font-size:12px;padding:4px 0;font-family:var(--font-sans)}
+.search-bar input::placeholder{color:var(--text-dim)}
+.search-result-count{font-size:10px;color:var(--text-dim);font-family:var(--font-mono)}
+.search-nav{display:flex;gap:2px}
+.search-nav button{background:none;border:none;color:var(--text-dim);cursor:pointer;padding:2px 4px;border-radius:3px;font-size:11px}
+.search-nav button:hover{color:var(--text-bright);background:var(--border)}
+
+.ctx-menu{position:fixed;background:var(--surface);border:1px solid var(--border-focus);border-radius:var(--radius);padding:4px;z-index:300;min-width:160px;box-shadow:0 12px 40px rgba(0,0,0,.6);display:none}
+.ctx-menu.show{display:block}
+.ctx-menu .ctx-item{padding:6px 12px;font-size:12px;cursor:pointer;border-radius:var(--radius-sm);display:flex;align-items:center;gap:6px}
+.ctx-menu .ctx-item:hover{background:var(--surface2);color:var(--text-bright)}
+.ctx-menu .ctx-sep{height:1px;background:var(--border);margin:4px 0}
+.ctx-menu .ctx-shortcut{margin-left:auto;font-size:10px;color:var(--text-dim);font-family:var(--font-mono)}
+
+@media(max-width:1200px){.toolbar{gap:4px}.toolbar .btn{padding:5px 7px}.toolbar .sep{margin:0 1px}.search-bar{max-width:190px}.kbd{display:none}.stats{gap:5px}}
+@media(max-width:900px){.col-time,.cell-time{width:90px}.col-time-end,.cell-time{width:90px}}
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="brand">▸ SRT·EDIT</div>
+  <button class="btn ghost" id="languageButton" onclick="toggleLanguage()">English</button>
+  <button class="btn ghost" onclick="openAboutModal()" data-i18n="about">关于</button>
+  <div class="sep"></div>
+  <button class="btn ghost" onclick="loadFile('orig')" data-i18n-title="openOriginalTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span data-i18n="openOriginal">打开原文</span></button>
+  <button class="btn ghost" onclick="loadFile('edit')" data-i18n-title="openCompareTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span data-i18n="openCompare">打开对照</span></button>
+  <div class="sep"></div>
+  <button class="btn" onclick="saveSRT()" data-i18n-title="exportTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span data-i18n="export">导出</span> <span class="kbd">Ctrl+S</span></button>
+  <button class="btn" onclick="openOffsetModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span data-i18n="timeOffset">时间偏移</span></button>
+  <div class="sep"></div>
+  <button class="btn" onclick="addRow()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span data-i18n="add">新增</span></button>
+  <button class="btn danger" onclick="deleteSelected()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span data-i18n="delete">删除</span> <span class="kbd">Del</span></button>
+  <div class="sep"></div>
+  <button class="btn ghost" onclick="mergeToEdit()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span data-i18n="copyOriginal">原文→编辑</span></button>
+  <div class="search-bar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" id="searchInput" data-i18n-placeholder="search" oninput="doSearch()" onkeydown="searchKeydown(event)">
+    <span class="search-result-count" id="searchCount"></span>
+    <div class="search-nav"><button onclick="searchPrev()">▲</button><button onclick="searchNext()">▼</button></div>
+  </div>
+  <div class="stats"><span id="statTotal">0</span> <span data-i18n="subtitleCount">条字幕</span> <span id="statDiff" style="color:var(--amber)"></span></div>
+</div>
+
+<div class="col-headers">
+  <div class="col-idx">#</div><div class="col-time" data-i18n="start">开始</div><div class="col-time-end" data-i18n="end">结束</div>
+  <div class="col-text" data-i18n="originalColumn">📄 原文</div><div class="col-text-edited" data-i18n="editedColumn">✏️ 编辑</div>
+</div>
+
+<div class="main">
+  <div class="scroll-wrap" id="scrollWrap">
+    <div class="empty-state" id="emptyState">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      <p data-i18n="emptyPrimary">拖放 SRT 文件到这里，或点击上方按钮加载</p>
+      <p style="font-size:11px;opacity:.5" data-i18n="emptySecondary">同时拖两个文件自动分栏</p>
+    </div>
+    <div id="rowContainer"></div>
+  </div>
+</div>
+
+<div class="drop-overlay" id="dropOverlay"><span data-i18n="dropRelease">释放以加载字幕</span></div>
+<div class="toast" id="toast"></div>
+
+<div class="modal-overlay" id="offsetModal">
+  <div class="modal">
+    <h3 data-i18n="offsetHeading">⏱ 批量时间偏移</h3>
+    <div class="field"><label data-i18n="offsetLabel">偏移量（秒）— 正数延后，负数提前</label><input type="text" id="offsetValue" value="0" data-i18n-placeholder="offsetExample"></div>
+    <div class="field"><label data-i18n="range">应用范围</label><select id="offsetRange"><option value="all" data-i18n="all">全部</option><option value="selected" data-i18n="selectedOnly">仅选中</option></select></div>
+    <div class="actions"><button class="btn" onclick="closeOffsetModal()" data-i18n="cancel">取消</button><button class="btn warn" onclick="applyOffset()" data-i18n="apply">应用</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="aboutModal">
+  <div class="modal">
+    <h3 data-i18n="aboutHeading">关于 SRT·EDIT</h3>
+    <p data-i18n="aboutDescription">离线 SRT 字幕对照编辑器 v1.0.0</p>
+    <p style="margin-top:12px">HaoXiang Huang<br><a href="mailto:didadida1688@gmail.com" style="color:var(--accent)">didadida1688@gmail.com</a><br><a href="https://nextweb4.github.io/" style="color:var(--accent)">https://nextweb4.github.io/</a><br><a href="https://github.com/NextWeb4" style="color:var(--accent)">https://github.com/NextWeb4</a></p>
+    <div class="actions"><button class="btn" onclick="closeAboutModal()" data-i18n="close">关闭</button></div>
+  </div>
+</div>
+
+<div class="ctx-menu" id="ctxMenu" oncontextmenu="return false">
+  <div class="ctx-item" onclick="ctx(1)"><span data-i18n="insertAbove">⬆ 在上方插入</span> <span class="ctx-shortcut">Ctrl+Shift+↑</span></div>
+  <div class="ctx-item" onclick="ctx(2)"><span data-i18n="insertBelow">⬇ 在下方插入</span> <span class="ctx-shortcut">Ctrl+Shift+↓</span></div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" onclick="ctx(3)"><span data-i18n="contextDelete">🗑 删除</span> <span class="ctx-shortcut">Del</span></div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" onclick="ctx(4)" data-i18n="copyFromOriginal">📋 从原文复制</div>
+  <div class="ctx-item" onclick="ctx(5)" data-i18n="clearEdited">✖ 清空编辑</div>
+  <div class="ctx-item" onclick="ctx(6)" data-i18n="copyTimeOriginal">📋 复制本条时间码+原文</div>
+</div>
+
+<script>
+const I18N={
+  zh:{title:'SRT 字幕对照编辑器',openOriginal:'打开原文',openOriginalTitle:'加载原始字幕',openCompare:'打开对照',openCompareTitle:'加载对照字幕',export:'导出',exportTitle:'导出编辑后的字幕',timeOffset:'时间偏移',add:'新增',delete:'删除',copyOriginal:'原文→编辑',search:'搜索字幕…',subtitleCount:'条字幕',about:'关于',start:'开始',end:'结束',originalColumn:'📄 原文',editedColumn:'✏️ 编辑',emptyPrimary:'拖放 SRT 文件到这里，或点击上方按钮加载',emptySecondary:'同时拖两个文件自动分栏',dropRelease:'释放以加载字幕',offsetHeading:'⏱ 批量时间偏移',offsetLabel:'偏移量（秒）— 正数延后，负数提前',offsetExample:'例如: 2.5 或 -1.2',range:'应用范围',all:'全部',selectedOnly:'仅选中',cancel:'取消',apply:'应用',aboutHeading:'关于 SRT·EDIT',aboutDescription:'离线 SRT 字幕对照编辑器 v1.0.0',close:'关闭',insertAbove:'⬆ 在上方插入',insertBelow:'⬇ 在下方插入',contextDelete:'🗑 删除',copyFromOriginal:'📋 从原文复制',clearEdited:'✖ 清空编辑',copyTimeOriginal:'📋 复制本条时间码+原文',editPlaceholder:'双击编辑…',empty:'（空）',differences:'{count} 条差异',loadedCount:'已加载 {count} 条',exported:'已导出 SRT',added:'新增 #{count}',deleted:'已删除',copiedToEdit:'原文已复制到编辑栏',invalidOffset:'请输入有效的偏移量',offsetDone:'偏移 {count} 条 ({value}s)',copied:'已复制',matches:'{count} 条',noMatches:'无匹配',loadedFile:'已加载: {name}',comparisonFile:'对照: {name}'},
+  en:{title:'SRT Subtitle Comparison Editor',openOriginal:'Open original',openOriginalTitle:'Load the original subtitles',openCompare:'Open comparison',openCompareTitle:'Load comparison subtitles',export:'Export',exportTitle:'Export edited subtitles',timeOffset:'Time offset',add:'Add',delete:'Delete',copyOriginal:'Original → Edit',search:'Search subtitles…',subtitleCount:'subtitles',about:'About',start:'Start',end:'End',originalColumn:'📄 Original',editedColumn:'✏️ Edited',emptyPrimary:'Drop an SRT file here, or use the buttons above',emptySecondary:'Drop two files together to fill both columns',dropRelease:'Release to load subtitles',offsetHeading:'⏱ Batch time offset',offsetLabel:'Offset (seconds) — positive delays, negative advances',offsetExample:'Example: 2.5 or -1.2',range:'Apply to',all:'All',selectedOnly:'Selected only',cancel:'Cancel',apply:'Apply',aboutHeading:'About SRT·EDIT',aboutDescription:'Offline SRT subtitle comparison editor v1.0.0',close:'Close',insertAbove:'⬆ Insert above',insertBelow:'⬇ Insert below',contextDelete:'🗑 Delete',copyFromOriginal:'📋 Copy from original',clearEdited:'✖ Clear edited text',copyTimeOriginal:'📋 Copy timecode + original',editPlaceholder:'Double-click to edit…',empty:'(empty)',differences:'{count} differences',loadedCount:'Loaded {count} subtitles',exported:'SRT exported',added:'Added #{count}',deleted:'Deleted',copiedToEdit:'Original text copied to the edit column',invalidOffset:'Enter a valid offset',offsetDone:'Offset {count} subtitle(s) ({value}s)',copied:'Copied',matches:'{count} matches',noMatches:'No matches',loadedFile:'Loaded: {name}',comparisonFile:'Comparison: {name}'}
+};
+let language=localStorage.getItem('srtEditorLanguage');
+if(language!=='zh'&&language!=='en') language='zh';
+function t(key,values={}){let value=I18N[language][key]??key;for(const [name,replacement] of Object.entries(values))value=value.replace('{'+name+'}',replacement);return value;}
+function applyLanguage(){
+  document.documentElement.lang=language==='zh'?'zh-CN':'en';document.title=t('title');
+  document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>el.placeholder=t(el.dataset.i18nPlaceholder));
+  document.querySelectorAll('[data-i18n-title]').forEach(el=>el.title=t(el.dataset.i18nTitle));
+  document.documentElement.style.setProperty('--edit-placeholder',JSON.stringify(t('editPlaceholder')));
+  document.getElementById('languageButton').textContent=language==='zh'?'English':'中文';
+  updateStats();doSearch();
+}
+function toggleLanguage(){language=language==='zh'?'en':'zh';localStorage.setItem('srtEditorLanguage',language);applyLanguage();}
+function openAboutModal(){document.getElementById('aboutModal').classList.add('active');}
+function closeAboutModal(){document.getElementById('aboutModal').classList.remove('active');}
+function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+// ── State ──
+let subs = [];          // { start, end, text, edited, dirty, id }
+let sel = -1;           // selected row index
+let ctxIdx = -1;        // context menu target index
+let sres = [];          // search results: [{idx}]
+let spos = -1;          // search position
+let nid = 1;            // next unique id
+let fname = 'subtitles';
+let rowContainer = document.getElementById('rowContainer');
+let emptyState    = document.getElementById('emptyState');
+let statTotal     = document.getElementById('statTotal');
+let statDiff      = document.getElementById('statDiff');
+let searchInput   = document.getElementById('searchInput');
+let searchCount   = document.getElementById('searchCount');
+let ctxMenu       = document.getElementById('ctxMenu');
+let toastEl       = document.getElementById('toast');
+
+// ── SRT parser ──
+function parseSRT(raw){
+  let t = raw.replace(/\r\n/g,'\n').replace(/\r/g,'\n').trim();
+  let blocks = t.split(/\n\n+/), r=[];
+  for(let b of blocks){
+    let lines = b.trim().split('\n');
+    if(lines.length<2) continue;
+    if(isNaN(parseInt(lines[0]))) continue;
+    let m = lines[1].match(/(\d{2}:\d{2}:\d{2}[,.]\d{3})\s*-->\s*(\d{2}:\d{2}:\d{2}[,.]\d{3})/);
+    if(!m) continue;
+    r.push({start:m[1].replace(',','.'),end:m[2].replace(',','.'),text:lines.slice(2).join('\n').trim(),edited:'',dirty:false,id:nid++});
+  }
+  return r;
+}
+
+function serializeSRT(arr){
+  let o=[];
+  arr.forEach((s,i)=>{
+    o.push(String(i+1));
+    o.push(s.start.replace('.',',')+' --> '+s.end.replace('.',','));
+    o.push(s.edited||s.text||'');
+    o.push('');
+  });
+  return o.join('\r\n');
+}
+
+// ── Time helpers ──
+function t2ms(tc){
+  let m=tc.match(/(\d{2}):(\d{2}):(\d{2})[.,](\d{3})/);
+  return m?((+m[1]*3600+ +m[2]*60+ +m[3])*1000+ +m[4]):NaN;
+}
+function ms2t(ms){
+  if(ms<0) ms=0;
+  return String(Math.floor(ms/3600000)).padStart(2,'0')+':'+
+         String(Math.floor((ms%3600000)/60000)).padStart(2,'0')+':'+
+         String(Math.floor((ms%60000)/1000)).padStart(2,'0')+'.'+
+         String(ms%1000).padStart(3,'0');
+}
+function validT(tc){return /^\d{2}:\d{2}:\d{2}[.,]\d{3}$/.test(tc)&&!isNaN(t2ms(tc));}
+
+// ── Render: incremental (no innerHTML replacements while editing) ──
+function fullRebuild(){
+  if(subs.length===0){rowContainer.innerHTML='';emptyState.style.display='flex';statTotal.textContent='0';statDiff.textContent='';return;}
+  emptyState.style.display='none';
+  let h='';
+  for(let i=0;i<subs.length;i++){
+    let s=subs[i], icls='row', tcls='cell cell-time';
+    if(i===sel) icls+=' focused';
+    if(s.edited&&s.edited.trim()!==s.text.trim()) icls+=' diff';
+    if(!validT(s.start)) tcls+=' invalid'; else if(s.dirty) tcls+=' dirty';
+    h+=`<div class="${icls}" data-idx="${i}" data-id="${s.id}" onclick="onRowClick(${i},event)" ondblclick="onRowDbl(${i})" oncontextmenu="onCtx(${i},event)">`;
+    h+=`<div class="cell cell-idx">${i+1}</div>`;
+    h+=`<div class="${tcls}" data-field="start" data-idx="${i}" ondblclick="editTime(event,'start')">${s.start}</div>`;
+    h+=`<div class="cell cell-time${(!validT(s.end)?' invalid':s.dirty?' dirty':'')}" data-field="end" data-idx="${i}" ondblclick="editTime(event,'end')">${s.end}</div>`;
+    h+=`<div class="cell cell-text">${s.text?escapeHtml(s.text):'<span style="color:var(--text-dim);font-style:italic">'+escapeHtml(t('empty'))+'</span>'}</div>`;
+    h+=`<div class="cell cell-text-edited" contenteditable="true" data-idx="${i}" oninput="onEditIn(${i},this)" onfocus="onEditFo(${i})" onblur="onEditBl(${i},this)" onkeydown="onEditKd(event,${i})">${escapeHtml(s.edited||'')}</div>`;
+    h+=`</div>`;
+  }
+  rowContainer.innerHTML=h;
+  updateStats();
+}
+
+function syncRows(){
+  // Incremental update — only update content, preserve focused cell
+  if(subs.length===0){rowContainer.innerHTML='';emptyState.style.display='flex';updateStats();return;}
+  emptyState.style.display='none';
+  let rows=rowContainer.children;
+  // Row count mismatch → full rebuild
+  if(rows.length!==subs.length){fullRebuild();return;}
+
+  let focusedEditIdx = -1;
+  let ae=document.activeElement;
+  if(ae&&ae.classList.contains('cell-text-edited')){
+    focusedEditIdx=parseInt(ae.dataset.idx);
+  }
+
+  for(let i=0;i<subs.length;i++){
+    let row=rows[i], s=subs[i];
+    if(!row) continue;
+
+    // Row class
+    let cl='row';
+    if(i===sel) cl+=' focused';
+    if(s.edited&&s.edited.trim()!==s.text.trim()) cl+=' diff';
+    row.className=cl;
+
+    // Index
+    let ix=row.children[0]; if(ix) ix.textContent=i+1;
+
+    // Start time (only if not being edited)
+    let sc=row.children[1];
+    if(sc&&!sc.isContentEditable){
+      sc.textContent=s.start;
+      sc.className='cell cell-time'+(s.dirty&&validT(s.start)?' dirty':'')+(!validT(s.start)?' invalid':'');
+    }
+
+    // End time
+    let ec=row.children[2];
+    if(ec&&!ec.isContentEditable){
+      ec.textContent=s.end;
+      ec.className='cell cell-time'+(s.dirty&&validT(s.end)?' dirty':'')+(!validT(s.end)?' invalid':'');
+    }
+
+    // Original text
+    let oc=row.children[3];
+    if(oc){oc.textContent=s.text||t('empty');oc.style.color=s.text?'':'var(--text-dim)';oc.style.fontStyle=s.text?'':'italic';}
+
+    // Edited text: skip if currently focused
+    let ed=row.children[4];
+    if(ed&&i!==focusedEditIdx){
+      ed.textContent=s.edited||'';
+    }
+    // Ensure contenteditable attr is set
+    if(ed&&!ed.isContentEditable) ed.contentEditable='true';
+  }
+  updateStats();
+}
+
+function updateStats(){
+  statTotal.textContent=subs.length;
+  let dc=0;
+  for(let s of subs){if(s.edited&&s.edited.trim()!==s.text.trim()) dc++;}
+  statDiff.textContent=dc>0?t('differences',{count:dc}):'';
+}
+
+// ── Row click / select ──
+function onRowClick(idx,ev){
+  if(ev.target.isContentEditable||ev.target.closest('[contenteditable]')) return;
+  sel=idx; syncRows();
+}
+
+// ── Edit (the right column) ──
+function onEditFo(idx){
+  sel=idx; syncRows(); // safely highlight row
+}
+function onEditIn(idx,el){
+  if(idx<0||idx>=subs.length) return;
+  subs[idx].edited=el.textContent;
+  subs[idx].dirty=(subs[idx].edited||'').trim()!==subs[idx].text.trim();
+}
+function onEditBl(idx,el){
+  if(idx<0||idx>=subs.length) return;
+  subs[idx].edited=(el.textContent||'').trim();
+  subs[idx].dirty=subs[idx].edited!==subs[idx].text.trim();
+  syncRows();
+}
+function onEditKd(e,idx){
+  if(e.key==='Tab'){
+    e.preventDefault();
+    let all=rowContainer.querySelectorAll('.cell-text-edited');
+    let cur=Array.from(all).indexOf(e.target);
+    let nxt=e.shiftKey?cur-1:cur+1;
+    if(nxt>=0&&nxt<all.length){
+      all[nxt].focus();
+      let r=document.createRange(); r.selectNodeContents(all[nxt]); r.collapse(false);
+      let s=window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    }
+  }
+}
+
+function onRowDbl(idx){
+  sel=idx; syncRows();
+  setTimeout(()=>{
+    let cells=rowContainer.querySelectorAll('.cell-text-edited');
+    if(cells[idx]) cells[idx].focus();
+  },60);
+}
+
+// ── Time editing ──
+function editTime(ev,field){
+  ev.stopPropagation();
+  let el=ev.target, idx=parseInt(el.dataset.idx);
+  sel=idx; syncRows();
+  el.contentEditable='true'; el.focus();
+  let orig=subs[idx][field];
+  function fin(){
+    el.contentEditable='false';
+    el.removeEventListener('blur',fin);
+    el.removeEventListener('keydown',kd);
+    let v=el.textContent.trim();
+    if(v&&v!==orig&&validT(v)){subs[idx][field]=v;subs[idx].dirty=true;}
+    else el.textContent=orig;
+    syncRows();
+  }
+  function kd(k){if(k.key==='Enter'||k.key==='Escape'){k.preventDefault();fin();}}
+  el.addEventListener('blur',fin);
+  el.addEventListener('keydown',kd);
+}
+
+// ── File I/O ──
+function loadFile(mode){
+  let inp=document.createElement('input'); inp.type='file'; inp.accept='.srt,.txt';
+  inp.onchange=e=>{
+    let f=e.target.files[0]; if(!f) return;
+    fname=f.name.replace(/\.(srt|txt)$/i,'');
+    let r=new FileReader();
+    r.onload=()=>{
+      let p=parseSRT(r.result);
+      if(mode==='orig'){
+        for(let s of p){let ex=subs.find(t=>t.index===s.index);if(ex&&ex.edited){s.edited=ex.edited;s.dirty=ex.dirty;}}
+        subs=p;
+      }else{
+        if(subs.length===0) subs=p;
+        else{for(let i=0;i<subs.length&&i<p.length;i++){subs[i].edited=p[i].text;subs[i].dirty=subs[i].text.trim()!==subs[i].edited.trim();}}
+      }
+      sel=-1; fullRebuild(); toast(t('loadedCount',{count:p.length}));
+    };
+    r.readAsText(f,'UTF-8');
+  };
+  inp.click();
+}
+
+function saveSRT(){
+  let c=serializeSRT(subs);
+  let b=new Blob(['\uFEFF'+c],{type:'text/plain;charset=utf-8'});
+  let u=URL.createObjectURL(b),a=document.createElement('a');
+  a.href=u;a.download=fname+'_edited.srt';a.click();
+  URL.revokeObjectURL(u); toast(t('exported'));
+}
+
+// ── Row ops ──
+function addRow(before){
+  let i=(before!=null)?before:(sel>=0?sel+1:subs.length);
+  if(i>subs.length) i=subs.length;
+  let prev=subs[i-1]||{end:'00:00:00.000'};
+  let ns=t2ms(prev.end);
+  subs.splice(i,0,{start:isNaN(ns)?'00:00:00.000':ms2t(ns),end:isNaN(ns)?'00:00:01.000':ms2t(ns+1000),text:'',edited:'',dirty:false,id:nid++});
+  sel=i; fullRebuild(); toast(t('added',{count:i+1}));
+}
+
+function deleteSelected(){
+  if(sel<0||sel>=subs.length) return;
+  subs.splice(sel,1);
+  if(sel>=subs.length) sel=subs.length-1;
+  fullRebuild(); toast(t('deleted'));
+}
+
+function mergeToEdit(){
+  for(let s of subs){s.edited=s.text;s.dirty=false;}
+  syncRows(); toast(t('copiedToEdit'));
+}
+
+// ── Time offset ──
+function openOffsetModal(){
+  document.getElementById('offsetModal').classList.add('active');
+  document.getElementById('offsetValue').focus();
+}
+function closeOffsetModal(){
+  document.getElementById('offsetModal').classList.remove('active');
+}
+function applyOffset(){
+  let v=parseFloat(document.getElementById('offsetValue').value);
+  let ra=document.getElementById('offsetRange').value;
+  if(isNaN(v)||v===0){toast(t('invalidOffset'));return;}
+  let oms=Math.round(v*1000),c=0;
+  let tg=(ra==='selected'&&sel>=0)?[{idx:sel,sub:subs[sel]}]:subs.map((s,idx)=>({idx,sub:s}));
+  for(let {sub} of tg){
+    let sm=t2ms(sub.start),em=t2ms(sub.end);
+    if(!isNaN(sm)&&!isNaN(em)){sub.start=ms2t(sm+oms);sub.end=ms2t(em+oms);sub.dirty=true;c++;}
+  }
+  closeOffsetModal(); syncRows(); toast(t('offsetDone',{count:c,value:(v>0?'+':'')+v}));
+}
+
+// ── Context menu ──
+function onCtx(idx,ev){
+  ev.preventDefault(); ctxIdx=idx; sel=idx; syncRows();
+  ctxMenu.style.left=ev.clientX+'px'; ctxMenu.style.top=ev.clientY+'px'; ctxMenu.classList.add('show');
+}
+document.addEventListener('click',()=>{ctxMenu.classList.remove('show');ctxIdx=-1;});
+
+function ctx(n){
+  if(ctxIdx<0) return;
+  switch(n){
+    case 1: addRow(ctxIdx); break;
+    case 2: addRow(ctxIdx+1); break;
+    case 3: sel=ctxIdx; deleteSelected(); break;
+    case 4: subs[ctxIdx].edited=subs[ctxIdx].text; subs[ctxIdx].dirty=false; syncRows(); break;
+    case 5: subs[ctxIdx].edited=''; subs[ctxIdx].dirty=false; syncRows(); break;
+    case 6:
+      let s=subs[ctxIdx];
+      navigator.clipboard.writeText((ctxIdx+1)+'\n'+s.start.replace('.',',')+' --> '+s.end.replace('.',',')+'\n'+s.text).then(()=>toast(t('copied')));
+      break;
+  }
+  ctxMenu.classList.remove('show');
+}
+
+// ── Search ──
+function doSearch(){
+  let q=searchInput.value.trim(); sres=[]; spos=-1;
+  if(!q){searchCount.textContent='';syncRows();return;}
+  q=q.toLowerCase();
+  for(let i=0;i<subs.length;i++){
+    let h=(subs[i].text+' '+(subs[i].edited||'')).toLowerCase();
+    if(h.includes(q)) sres.push({idx:i});
+  }
+  searchCount.textContent=sres.length?t('matches',{count:sres.length}):t('noMatches');
+  if(sres.length){spos=0;sel=sres[0].idx;scrollTo(sres[0].idx);}
+  syncRows();
+}
+function searchNext(){
+  if(!sres.length) return;
+  spos=(spos+1)%sres.length; sel=sres[spos].idx; scrollTo(sel); syncRows();
+}
+function searchPrev(){
+  if(!sres.length) return;
+  spos=spos<=0?sres.length-1:spos-1; sel=sres[spos].idx; scrollTo(sel); syncRows();
+}
+function searchKeydown(e){
+  if(e.key==='Enter'){e.preventDefault();sres.length?searchNext():doSearch();}
+}
+
+function scrollTo(idx){
+  let r=rowContainer.children[idx];
+  if(r) r.scrollIntoView({block:'center',behavior:'smooth'});
+}
+
+// ── Drag & drop ──
+let dc=0;
+document.addEventListener('dragenter',e=>{e.preventDefault();dc++;document.getElementById('dropOverlay').classList.add('active')});
+document.addEventListener('dragleave',e=>{e.preventDefault();dc--;if(dc<=0){dc=0;document.getElementById('dropOverlay').classList.remove('active')}});
+document.addEventListener('dragover',e=>e.preventDefault());
+document.addEventListener('drop',e=>{
+  e.preventDefault(); dc=0; document.getElementById('dropOverlay').classList.remove('active');
+  let fs=e.dataTransfer.files; if(!fs.length) return;
+  let r1=new FileReader();
+  r1.onload=()=>{subs=parseSRT(r1.result);fname=fs[0].name.replace(/\.(srt|txt)$/i,'');sel=-1;fullRebuild();toast(t('loadedFile',{name:fs[0].name}));};
+  r1.readAsText(fs[0],'UTF-8');
+  if(fs.length>=2){
+    let r2=new FileReader();
+    r2.onload=()=>{
+      let ed=parseSRT(r2.result);
+      for(let i=0;i<subs.length&&i<ed.length;i++){subs[i].edited=ed[i].text;subs[i].dirty=subs[i].text.trim()!==subs[i].edited.trim();}
+      syncRows(); toast(t('comparisonFile',{name:fs[1].name}));
+    };
+    r2.readAsText(fs[1],'UTF-8');
+  }
+});
+
+// ── Keyboard shortcuts ──
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey&&e.key==='s'){e.preventDefault();saveSRT();return;}
+  if(e.key==='Escape'){closeOffsetModal();closeAboutModal();ctxMenu.classList.remove('show');return;}
+  // Don't block editing
+  if(e.target.isContentEditable||e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.tagName==='SELECT') return;
+  if(e.key==='Delete'){deleteSelected();return;}
+  if(e.key==='Insert'){addRow();return;}
+  if(e.key==='ArrowDown'){e.preventDefault();if(sel<subs.length-1){sel++;syncRows();scrollTo(sel);}}
+  if(e.key==='ArrowUp'){e.preventDefault();if(sel>0){sel--;syncRows();scrollTo(sel);}}
+  if(e.ctrlKey&&e.shiftKey&&e.key==='ArrowUp'){e.preventDefault();if(sel>=0) addRow(sel);}
+  if(e.ctrlKey&&e.shiftKey&&e.key==='ArrowDown'){e.preventDefault();if(sel>=0) addRow(sel+1);}
+  if(e.ctrlKey&&e.key==='f'){e.preventDefault();searchInput.focus();}
+  if(e.key==='Enter'&&sel>=0){e.preventDefault();onRowDbl(sel);}
+});
+
+// ── Toast ──
+let tt;
+function toast(m){
+  toastEl.textContent=m; toastEl.classList.add('show');
+  clearTimeout(tt); tt=setTimeout(()=>toastEl.classList.remove('show'),2000);
+}
+
+// ── Init ──
+fullRebuild();
+applyLanguage();
+</script>
+</body>
+</html>
