@@ -1,48 +1,75 @@
-# 项目协作规则
+# AGENTS.md
 
-## 1. 项目结构
-- 当前仓库用于恢复并发布用户提供的离线工具成品：三个 PyInstaller/Tkinter Windows 程序和一个单文件 SRT 编辑器网页。
-- 恢复后的 Python 源码放在 `src/` 的独立子目录；网页源码放在 `web/`；测试放在 `tests/`；构建脚本放在 `scripts/`；发布产物只放在被 Git 忽略的 `release-assets/`。
-- 原始 EXE 仅作为恢复证据，不复制进 Git 跟踪范围。
+## 1. Project structure
 
-## 2. 运行命令
-- 桌面源码运行前设置 `$env:PYTHONPATH='src'`；Folder Locker 用 `python -m folder_locker.app`，SRT 去重用 `python -m srt_dedupe.app`。
-- 网页项目必须保持可直接双击 HTML 离线运行，不得要求服务端。
+- `src/folder_locker/` owns the encrypted-container/ACL tool; `src/srt_dedupe/` owns the batch subtitle cleaner; `src/utility_suite/` owns shared identity and language settings only.
+- `web/srt-editor.html` is a self-contained offline application and must not depend on Python, a server, build output, CDN, or remote assets.
+- `tests/`, `scripts/`, `resources/`, and `docs/` own regression coverage, release automation, executable metadata, and recovery/dependency evidence.
+- Original binaries and extraction intermediates are evidence only and must remain outside Git tracking.
 
-## 3. 测试命令
-- 自动测试：`$env:PYTHONPATH='src'; python -m unittest discover -s tests -v`。
-- 构建后 GUI/ZIP/元数据烟雾测试：`.\tests\run_ui_smoke.ps1`；CI 无交互桌面时只允许使用 `-SkipLaunch`，本地发布前必须实际启动。
-- 当前未发现独立 lint / format 命令；提交前至少运行 `python -m compileall -q src scripts tests`，后续增加 lint 时再补充准确命令。
+## 2. Run commands
 
-## 4. 构建命令
-- 构建命令：`powershell -ExecutionPolicy Bypass -File scripts/build.ps1`；指定隔离环境时传 `-Python .\.build-venv\Scripts\python.exe`。
-- 构建脚本必须先运行测试，再生成两个 PyInstaller 单文件 EXE、静态 HTML、便携 ZIP 和 SHA256；不得把本机绝对路径写入配置。
+- Set `$env:PYTHONPATH='src'` and run `python -m folder_locker.app` or `python -m srt_dedupe.app`.
+- Open `web/srt-editor.html` directly in a browser; do not introduce a server requirement.
+- Every tool must remain offline: no remote API, telemetry, account, CDN, remote font, or background request.
 
-## 5. 代码风格
-- Python 使用 UTF-8、4 空格缩进、类型提示和职责清晰的小函数；UI 文案集中管理，避免散落硬编码。
-- HTML/CSS/JavaScript 保持无构建、无外部 CDN 的离线单文件能力；中英文文案集中映射，语言首选项存入 `localStorage`。
+## 3. Test commands
 
-## 6. 模块边界
-- `src/folder_locker/core.py` 负责容器格式、加解密、安全路径和 ACL；`app.py` 不实现密码学或文件格式。
-- `src/srt_dedupe/core.py` 负责解析、去重、时间轴与序列化；`app.py` 只负责批处理编排与 UI 状态。
-- `src/utility_suite/` 只放共享署名和本机语言设置；`web/srt-editor.html` 必须自包含，不引用 Python 模块。
+- Run `$env:PYTHONPATH='src'; python -m unittest discover -s tests -v`.
+- Run `python -m compileall -q src scripts tests`.
+- Run `.\tests\run_ui_smoke.ps1` for a local release; `-SkipLaunch` is allowed only where no interactive desktop exists.
+- No lint/format command was found in the current repository; add and document one before claiming such a gate.
 
-## 7. 禁止事项
-- 不得将 `.env`、令牌、密钥、凭据、本机路径、缓存、构建目录、旧 `.git` 历史或原始恢复中间物提交到仓库。
-- 不得声称能从 PyInstaller 成品恢复原始注释、变量名或完全一致的源码；任何语义重建必须有行为测试支撑。
-- 不得伪造数字签名；无证书时只设置作者、版权、产品名、公司名和版本元数据。
-- 文件夹保护功能不得采用不可逆加密或可能导致数据丢失的删除/覆盖流程。
+## 4. Build commands
 
-## 8. 完成标准
-- 每个工具都有可维护源码、双语 UI/说明、作者信息、许可证、可复现构建脚本和对应测试。
-- Windows 产物能启动，ZIP 解压后能运行，核心功能通过测试，Release 资产具有 SHA256。
+- Build with `powershell -ExecutionPolicy Bypass -File scripts/build.ps1`; use `-Python <path>` only as supported by the script.
+- The build must test first, then create two Windows x64 one-file EXEs, copy the HTML editor, build the portable ZIP, and generate SHA256 for every asset.
+- Tag releases use `.github/workflows/release.yml`; keep local launch smoke stronger than the workflow's `-SkipLaunch` package validation.
+- Do not add MSI output without an installer project and a documented compatibility/license/rollback decision.
 
-## 9. Review 标准
-- Review 必须核对：作者与版本元数据、离线边界、路径与编码边界、SRT 换行/时间格式、去重不变量、文件锁定可逆性、Git 跟踪文件清单和发布哈希。
-- 修改核心逻辑必须增加或更新回归测试；仅凭 GUI 外观不得判定功能正确。
+## 5. Code style
 
-## 10. 常见风险
-- Python 3.12/3.13 字节码反编译支持不完整，恢复结果可能需要依据运行行为重建。
-- 文件夹“锁定”通常只是 Windows 属性/重命名伪装，不等同加密；文档和 UI 不得夸大安全性。
-- SRT 文件可能含 BOM、CRLF、逗号/点毫秒、空字幕块、重复时间轴和非 UTF-8 编码，解析与导出必须覆盖这些边界。
-- Windows Defender 可能对未签名 PyInstaller 单文件包误报；发布说明必须明确未签名状态和 SHA256 校验方式。
+- Python uses UTF-8, four-space indentation, type hints, small functions, and centralized bilingual strings.
+- Core parsing, cryptography, formats, and paths do not belong in Tkinter callbacks.
+- The HTML editor remains single-file native HTML/CSS/JavaScript; language strings are centralized and preference stays in `localStorage`.
+- Dependency changes require updates to both requirements files, `pyproject.toml`, third-party notices, open-source audit, packaging tests, and README.
+
+## 6. Module boundaries
+
+- `folder_locker/core.py` owns PBKDF2/AES-GCM, container versions, safe restore paths, symlink rejection, ACL, metadata, and rollback. `app.py` owns UI and background invocation only.
+- Folder encryption retains the source and must authenticate/contain every restored file before completion. ACL quick lock remains explicitly non-encryption.
+- `srt_dedupe/core.py` owns decoding, SRT parsing, adjacent/line/cross-block cleanup, timeline repair, renumbering, backup, and serialization. `app.py` only coordinates selected files/options and reports results.
+- SRT processing writes only when changed and creates the timestamped backup first; each file failure remains isolated.
+- `utility_suite/settings.py` stores language preference only; it must not store passwords, files, containers, subtitle lists, or secrets.
+- `web/srt-editor.html` must escape subtitle text before DOM insertion and keep import/edit/offset/search/export behavior offline.
+
+## 7. Prohibited changes
+
+- Never commit secrets, personal paths, runtime settings, containers, restored data, SRT backups, original binaries, extraction artifacts, caches, build directories, or release assets.
+- Never claim byte-for-byte source recovery, recovered comments, or original variable names; describe the repository as behavioral reconstruction.
+- Never automatically delete/overwrite Folder Locker source data, weaken authenticated restoration, or describe ACL obfuscation as encryption.
+- Never write changed SRT data without a backup or silently alter unchanged files.
+- Never fake digital signatures or describe version metadata as signing.
+
+## 8. Completion criteria
+
+- Folder container/legacy/ACL/path/rollback tests, SRT encoding/cleanup/backup/timeline tests, Web editor contract tests, and release metadata tests pass.
+- `unittest`, `compileall`, applicable UI launch smoke, ZIP/HTML structure, executable metadata, and checksums pass.
+- The standalone editor still opens directly with no network and safely renders untrusted subtitle content.
+- README/release notes retain recovery limits, offline boundary, forgotten-password, ACL limitation, SRT backup, unsigned-binary, and SHA256 warnings.
+- Final reporting includes dependency, license, network, architecture, tests, recovery, and unresolved-risk changes.
+
+## 9. Review criteria
+
+- Review Folder Locker nonce/AAD, PBKDF2 parameters, container compatibility, path containment, symlinks, source retention, ACL recovery, and failure cleanup.
+- Review SRT BOM/encoding fallback, CRLF, comma/dot milliseconds, empty/invalid blocks, repeated timecodes/text, backup ordering, renumbering, and no-change behavior.
+- Review Web editor DOM escaping, dual-file alignment, time offsets, search, shortcuts, export encoding, localStorage, and absence of external resources.
+- Review release assets against version resources, third-party notices, workflow tag/version, portable contents, unsigned status, and SHA256 coverage.
+
+## 10. Common risks
+
+- Behavioral reconstruction cannot reproduce unavailable original implementation details.
+- Lost Folder Locker passwords cannot be recovered; ACL mode can be bypassed by privileged users.
+- SRT files vary in encoding, line endings, timestamp syntax, invalid blocks, and duplication patterns.
+- An HTML regression can introduce unsafe DOM insertion or a hidden network dependency.
+- Unsigned PyInstaller executables may trigger SmartScreen or antivirus warnings.
