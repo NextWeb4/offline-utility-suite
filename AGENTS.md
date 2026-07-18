@@ -28,7 +28,8 @@
 - Do not add MSI output without an installer project and a documented compatibility/license/rollback decision.
 
 ## 5. Code style
-
+- Keep the opening centered language badge row byte-for-byte identical across `README.md`, `README.zh-CN.md`, and `README.ja.md`; preserve the Shields URLs and native labels `English`, `简体中文`, and `日本語`.
+- Keep the three README documents in the same section order with matching commands, paths, versions, links, images, numeric facts, and code fences; translate prose and headings naturally.
 - Python uses UTF-8, four-space indentation, type hints, small functions, and centralized bilingual strings.
 - Core parsing, cryptography, formats, and paths do not belong in Tkinter callbacks.
 - The HTML editor remains single-file native HTML/CSS/JavaScript; language strings are centralized and preference stays in `localStorage`.
@@ -60,7 +61,8 @@
 - Final reporting includes dependency, license, network, architecture, tests, recovery, and unresolved-risk changes.
 
 ## 9. Review criteria
-
+- Confirm the three opening language badge rows are identical and render the labels inside SVG images rather than browser-translatable text.
+- Compare all three README versions for matching facts, section order, commands, paths, links, images, numbers, and code fences.
 - Review Folder Locker nonce/AAD, PBKDF2 parameters, container compatibility, path containment, symlinks, source retention, ACL recovery, and failure cleanup.
 - Review SRT BOM/encoding fallback, CRLF, comma/dot milliseconds, empty/invalid blocks, repeated timecodes/text, backup ordering, renumbering, and no-change behavior.
 - Review Web editor DOM escaping, dual-file alignment, time offsets, search, shortcuts, export encoding, localStorage, and absence of external resources.

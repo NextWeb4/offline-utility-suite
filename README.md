@@ -1,4 +1,8 @@
-[English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
+<p align="center">
+  <a href="README.md"><img src="https://img.shields.io/badge/English-0969da?style=flat-square" alt="English"></a>
+  <a href="README.zh-CN.md"><img src="https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-c8102e?style=flat-square" alt="简体中文"></a>
+  <a href="README.ja.md"><img src="https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-8250df?style=flat-square" alt="日本語"></a>
+</p>
 
 # Offline Utility Suite
 
@@ -135,6 +139,13 @@ This repository is a maintainable behavioral reconstruction. It does not claim t
 - SRT processing writes only when changed and creates a backup first.
 - The HTML editor must remain self-contained and escape untrusted subtitle text.
 - Unsigned PyInstaller binaries may trigger SmartScreen or antivirus warnings; accurate version metadata is not a digital signature.
+
+## Maintenance and Contributions
+
+- Keep Folder Locker behavior in `src/folder_locker/`, subtitle cleanup in `src/srt_dedupe/`, shared identity/settings in `src/utility_suite/`, and the standalone editor in `web/srt-editor.html`; do not move core rules into UI callbacks.
+- Add focused tests for container/path/ACL changes, SRT encoding/cleanup/backup changes, or editor import/escaping/export changes. Then run `unittest`, `compileall`, and the applicable UI/package smoke.
+- Read [the recovery notes](docs/RECOVERY_NOTES.md), [open-source audit](docs/OPEN_SOURCE_AUDIT.md), and [test report](docs/TEST_REPORT.md) before changing reconstructed behavior, dependencies, or release claims.
+- Keep the tools fully offline and synchronize all three README versions, release notes, third-party notices, version resources, workflow, and checksums when their documented facts change.
 
 ## Author
 

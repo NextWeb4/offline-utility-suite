@@ -1,8 +1,12 @@
-[English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
+<p align="center">
+  <a href="README.md"><img src="https://img.shields.io/badge/English-0969da?style=flat-square" alt="English"></a>
+  <a href="README.zh-CN.md"><img src="https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-c8102e?style=flat-square" alt="简体中文"></a>
+  <a href="README.ja.md"><img src="https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-8250df?style=flat-square" alt="日本語"></a>
+</p>
 
 # Offline Utility Suite
 
-認証付きフォルダーコンテナと実用的な SRT 字幕の整理・編集を提供する、portable で二言語対応の Windows toolkit です。作者の以前のバイナリと standalone HTML から、保守可能なソースとして再構成されています。
+認証付きフォルダーコンテナと実用的な SRT 字幕の整理・編集を提供する、ポータブルで二言語対応の Windows ツール集です。作者が以前に作成したバイナリと独立版 HTML を基に、保守可能なソースとして再構成されています。
 
 ![最終コミット](https://img.shields.io/github/last-commit/NextWeb4/offline-utility-suite?style=flat-square)
 ![リポジトリサイズ](https://img.shields.io/github/repo-size/NextWeb4/offline-utility-suite?style=flat-square)
@@ -23,27 +27,27 @@
 
 ### SRT Subtitle De-duplicator
 
-- 選択した cleanup rule で複数の `.srt` を一括処理します。
-- block 内の隣接重複行、1 行内の繰り返し、後続する重複 block、任意の異常 timeline tail を削除します。
+- 選択した整理規則で複数の `.srt` を一括処理します。
+- ブロック内の隣接する重複行、1 行内の繰り返し、後続する重複ブロック、任意で異常なタイムライン末尾を削除します。
 - UTF-8 BOM、UTF-8、GB18030、Big5、Latin-1 を読み込みます。
 - UTF-8 で保存し、内容が実際に変わる場合だけ timestamp 付き `*.bak-<time>.srt` を作ります。
-- `tkinterdnd2` による任意の drag-and-drop があり、利用できない場合も file picker で動作します。
+- `tkinterdnd2` による任意のドラッグ＆ドロップに対応し、利用できない場合もファイル選択ダイアログで動作します。
 
 ### SRT·EDIT
 
-- `web/srt-editor.html` にある standalone single-file editor です。
-- server、install、build、CDN、network なしでブラウザから直接開きます。
-- 原文と任意の比較字幕を読み込み、右列編集、time/offset 調整、検索、追加/削除、shortcut、`_edited.srt` export を行います。
-- 字幕テキストは DOM へ挿入する前に HTML escape します。
+- `web/srt-editor.html` にある独立型の単一ファイルエディターです。
+- サーバー、インストール、ビルド、CDN、ネットワーク接続なしでブラウザから直接開きます。
+- 原文と任意の比較字幕を読み込み、右列の編集、時刻/オフセット調整、検索、追加/削除、ショートカット操作、`_edited.srt` への書き出しを行います。
+- 字幕テキストは DOM へ挿入する前に HTML エスケープします。
 
-すべてのツールはオフラインで動作し、ファイル upload、remote API、telemetry、remote runtime asset はありません。
+すべてのツールはオフラインで動作し、ファイルのアップロード、リモート API、テレメトリー、リモートの実行時アセットはありません。
 
 ## 必要環境
 
-- 配布 desktop EXE と NTFS quick-lock mode は Windows 向け
+- 配布用デスクトップ EXE と NTFS クイックロックモードは Windows 向け
 - ソース実行は Python `>=3.12,<3.15`
 - `requirements.txt` の `cryptography==49.0.0` と `tkinterdnd2==0.6.2`
-- release EXE をビルドする場合だけ PyInstaller 6.21.0
+- リリース EXE をビルドする場合だけ PyInstaller 6.21.0
 
 ## ソースから実行
 
@@ -63,17 +67,17 @@ SRT·EDIT は `web/srt-editor.html` を直接開きます。
 
 元フォルダーと出力 `.locked` を選び、パスワードを 2 回入力して作成します。元フォルダーは変更されません。別の場所へ復元して確認してから、元データの処理を手動で決めてください。パスワードを忘れると復元できません。
 
-上級 quick-lock tab は NTFS 権限を変更し名前を難読化します。管理者や所有者は回避できる可能性があり、metadata は復旧に重要です。
+上級者向けクイックロックタブは NTFS 権限を変更し、名前を難読化します。管理者や所有者は回避できる可能性があり、メタデータは復旧に重要です。
 
 ### SRT Subtitle De-duplicator
 
-1 つ以上の `.srt` を追加し、少なくとも 1 つの cleanup rule を選んで開始します。各ファイルは独立して失敗できます。結果には検出 encoding、処理前後 block 数、cleanup 統計、backup path、処理後 validation が表示されます。
+1 つ以上の `.srt` を追加し、少なくとも 1 つの整理規則を選んで開始します。各ファイルは独立して処理されるため、1 件の失敗が他のファイルを止めません。結果には検出した文字コード、処理前後のブロック数、整理統計、バックアップ先、処理後の検証結果が表示されます。
 
-既定 rule は各字幕 block 内の隣接重複行を削除します。cross-block cleanup は最初の字幕を残します。
+既定の規則は各字幕ブロック内の隣接する重複行を削除します。ブロックをまたぐ重複除去では、最初の字幕を残します。
 
 ### SRT·EDIT
 
-原文字幕と任意の比較字幕を読み込み、右側の字幕を編集・時間調整し、必要に応じて検索して export します。常に self-contained かつ offline です。
+原文字幕と任意の比較字幕を読み込み、右側の字幕を編集・時間調整し、必要に応じて検索して書き出します。常に自己完結型かつオフラインです。
 
 ## テストと検証
 
@@ -86,20 +90,20 @@ python -m compileall -q src scripts tests
 
 CI または対話 Windows desktop がない場合だけ `.\tests\run_ui_smoke.ps1 -SkipLaunch` を使います。独立した lint/format コマンドは見つかっていません。
 
-テストは Folder Locker、SRT core cleanup、release metadata、Web editor を対象とします。復元証拠と限界は `docs/RECOVERY_NOTES.md`、既存の検証記録は `docs/TEST_REPORT.md` にあります。
+テストは Folder Locker、SRT コアの整理、リリースメタデータ、Web エディターを対象とします。復元の根拠と限界は `docs/RECOVERY_NOTES.md`、既存の検証記録は `docs/TEST_REPORT.md` にあります。
 
 ## ビルドとリリース
 
-build dependency を入れて release build を実行します。
+ビルド用依存関係をインストールしてリリースビルドを実行します。
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 powershell -ExecutionPolicy Bypass -File scripts/build.ps1
 ```
 
-スクリプトは test と compile を先に行い、Windows x64 one-file EXE を 2 本作り、HTML editor をコピーし、portable ZIP と SHA256 を生成します。
+スクリプトは先にテストとコンパイル確認を行い、Windows x64 単一ファイル EXE を 2 本作成し、HTML エディターをコピーして、ポータブル ZIP と SHA256 を生成します。
 
-想定される release asset：
+想定されるリリース成果物：
 
 ```text
 release-assets\folder-locker-v1.0.0-windows-x64.exe
@@ -109,32 +113,39 @@ release-assets\offline-utility-suite-v1.0.0-windows-x64.zip
 release-assets\SHA256SUMS.txt
 ```
 
-service、driver、file association、必須 registry state がないため MSI は作りません。EXE はデジタル署名されていないので、`SHA256SUMS.txt` で確認してください。
+サービス、ドライバー、ファイル関連付け、必須のレジストリ状態がないため MSI は作りません。EXE はデジタル署名されていないので、`SHA256SUMS.txt` で確認してください。
 
-`.github/workflows/release.yml` は `v*` tag で Python 3.12 を使い、`requirements-dev.txt` をインストールし、build と `run_ui_smoke.ps1 -SkipLaunch` を行い、repository token で該当 GitHub Release を作成または更新します。
+`.github/workflows/release.yml` は `v*` タグで Python 3.12 を使い、`requirements-dev.txt` をインストールして、ビルドと `run_ui_smoke.ps1 -SkipLaunch` を実行します。その後、リポジトリトークンで該当する GitHub Release を作成または更新します。
 
 ## プロジェクト構成
 
 | パス | 役割 |
 | --- | --- |
-| `src/folder_locker/` | Tkinter Folder Locker と暗号/ACL core |
-| `src/srt_dedupe/` | Tkinter batch UI と SRT parse/cleanup core |
+| `src/folder_locker/` | Tkinter Folder Locker と暗号/ACL コア |
+| `src/srt_dedupe/` | Tkinter 一括処理 UI と SRT 解析/整理コア |
 | `src/utility_suite/` | 共通アプリ識別情報とローカル言語設定 |
-| `web/srt-editor.html` | self-contained offline SRT comparison editor |
-| `tests/` | folder、subtitle、release、web editor、GUI/package check |
-| `scripts/build.ps1` | test、compile、PyInstaller、HTML copy、ZIP、SHA256 |
-| `resources/` | Folder Locker/SRT De-duplicator の Windows version resource |
-| `docs/` | recovery notes、open-source audit、test report |
+| `web/srt-editor.html` | 自己完結型のオフライン SRT 比較エディター |
+| `tests/` | フォルダー、字幕、リリース、Web エディター、GUI/パッケージ検査 |
+| `scripts/build.ps1` | テスト、コンパイル確認、PyInstaller、HTML コピー、ZIP、SHA256 |
+| `resources/` | Folder Locker/SRT De-duplicator の Windows バージョンリソース |
+| `docs/` | 復元ノート、オープンソース監査、テストレポート |
 
 ## 復元の境界とデータ安全性
 
-このリポジトリは保守可能な動作再構成です。失われた comment、元の変数名、byte-for-byte 同一ソースを復元したとは主張しません。動作はテストと文書化された証拠で支えます。
+このリポジトリは保守可能な動作再構成です。失われたコメント、元の変数名、バイト単位で同一のソースを復元したとは主張しません。動作はテストと文書化された証拠で支えます。
 
-- 元バイナリ、抽出中間物、ローカルパス、cache、container、復元先、SRT backup、release output を commit しないでください。
+- 元バイナリ、抽出中間物、ローカルパス、キャッシュ、コンテナ、復元先、SRT バックアップ、リリース出力をコミットしないでください。
 - フォルダー暗号化は元フォルダーを自動削除しません。復元はユーザー自身が確認します。
-- SRT は変更がある場合だけ、先に backup を作ってから保存します。
-- HTML editor は self-contained を維持し、不正な字幕テキストを escape します。
-- 未署名 PyInstaller EXE は SmartScreen や antivirus の警告対象になり得ます。正しい version metadata はデジタル署名ではありません。
+- SRT は変更がある場合だけ、先にバックアップを作ってから保存します。
+- HTML エディターは自己完結性を維持し、信頼できない字幕テキストをエスケープします。
+- 未署名の PyInstaller EXE は SmartScreen やウイルス対策ソフトの警告対象になり得ます。正しいバージョンメタデータはデジタル署名ではありません。
+
+## 保守とコントリビューション
+
+- Folder Locker の処理は `src/folder_locker/`、字幕整理は `src/srt_dedupe/`、共通の識別情報と設定は `src/utility_suite/`、独立版エディターは `web/srt-editor.html` に置き、主要な規則を UI コールバックへ移さないでください。
+- コンテナ・パス・ACL、SRT の文字コード・整理・バックアップ、エディターの読み込み・エスケープ・書き出しを変更する場合は、対象を絞ったテストを追加し、`unittest`、`compileall`、該当する UI/パッケージのスモークテストを実行します。
+- 再構成した動作、依存関係、リリース上の説明を変更する前に、[復元ノート](docs/RECOVERY_NOTES.md)、[オープンソース監査](docs/OPEN_SOURCE_AUDIT.md)、[テストレポート](docs/TEST_REPORT.md)を確認してください。
+- 各ツールの完全オフライン動作を維持し、文書化した事実が変わった場合は、3 言語の README、リリースノート、第三者ライセンス通知、バージョンリソース、ワークフロー、チェックサムを同期してください。
 
 ## 作者
 
@@ -145,4 +156,4 @@ service、driver、file association、必須 registry state がないため MSI 
 
 ## ライセンス
 
-Project source は [MIT License](LICENSE) です。配布コンポーネントの通知は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) にあり、Python、PyInstaller bootloader exception、`cryptography`、Tcl/Tk、`tkinterdnd2`/tkDnD を含みます。
+プロジェクトのソースは [MIT License](LICENSE) で提供されます。配布コンポーネントの通知は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) にあり、Python、PyInstaller の bootloader exception、`cryptography`、Tcl/Tk、`tkinterdnd2`/tkDnD を含みます。

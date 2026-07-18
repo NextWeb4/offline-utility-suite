@@ -1,4 +1,8 @@
-[English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
+<p align="center">
+  <a href="README.md"><img src="https://img.shields.io/badge/English-0969da?style=flat-square" alt="English"></a>
+  <a href="README.zh-CN.md"><img src="https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-c8102e?style=flat-square" alt="简体中文"></a>
+  <a href="README.ja.md"><img src="https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-8250df?style=flat-square" alt="日本語"></a>
+</p>
 
 # Offline Utility Suite
 
@@ -135,6 +139,13 @@ release-assets\SHA256SUMS.txt
 - SRT 只有发生变化时才写入，并且先创建备份。
 - HTML 编辑器必须保持自包含，并对不可信字幕文本进行转义。
 - 未签名 PyInstaller EXE 可能触发 SmartScreen 或杀毒软件；正确版本元数据不等同于数字签名。
+
+## 维护与贡献
+
+- Folder Locker 行为保留在 `src/folder_locker/`，字幕清理保留在 `src/srt_dedupe/`，共享身份/设置保留在 `src/utility_suite/`，独立编辑器保留在 `web/srt-editor.html`；不要把核心规则移入 UI Callback。
+- 修改容器/路径/ACL、SRT 编码/清理/备份或编辑器导入/转义/导出时，应增加针对性测试，然后运行 `unittest`、`compileall` 和适用的 UI/包冒烟。
+- 修改重建行为、依赖或发布声明前，请阅读[恢复说明](docs/RECOVERY_NOTES.md)、[开源审计](docs/OPEN_SOURCE_AUDIT.md)和[测试报告](docs/TEST_REPORT.md)。
+- 工具必须保持完全离线；文档事实变化时，同步更新三份 README、发布说明、第三方声明、版本资源、Workflow 和校验值。
 
 ## 作者
 
