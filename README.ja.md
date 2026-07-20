@@ -21,16 +21,16 @@
 - フォルダーを認証付き AES-256-GCM `.locked` コンテナへコピーします。
 - PBKDF2-HMAC-SHA256 で鍵を導出し、既存ドキュメントに記録された反復回数は 600,000 回です。
 - 対応する旧形式 `FOLDERLOCK1` と `FOLDERLOCK2` を読み込みます。
-- symbolic link と危険な復元パスを拒否し、失敗時には不完全な復元先を削除します。
+- シンボリックリンクと危険な復元パスを拒否し、失敗時には不完全な復元先を削除します。
 - 暗号化後も元フォルダーを残し、実際の復元確認後にユーザー自身が削除を判断します。
-- 明確に区別された Windows/NTFS ACL quick lock もあります。quick lock は access control と名前難読化であり、**暗号化ではありません**。
+- 明確に区別された Windows/NTFS ACL クイックロックもあります。クイックロックはアクセス制御と名前の難読化であり、**暗号化ではありません**。
 
 ### SRT Subtitle De-duplicator
 
 - 選択した整理規則で複数の `.srt` を一括処理します。
 - ブロック内の隣接する重複行、1 行内の繰り返し、後続する重複ブロック、任意で異常なタイムライン末尾を削除します。
 - UTF-8 BOM、UTF-8、GB18030、Big5、Latin-1 を読み込みます。
-- UTF-8 で保存し、内容が実際に変わる場合だけ timestamp 付き `*.bak-<time>.srt` を作ります。
+- UTF-8 で保存し、内容が実際に変わる場合だけタイムスタンプ付き `*.bak-<time>.srt` を作ります。
 - `tkinterdnd2` による任意のドラッグ＆ドロップに対応し、利用できない場合もファイル選択ダイアログで動作します。
 
 ### SRT·EDIT
@@ -49,7 +49,22 @@
 - `requirements.txt` の `cryptography==49.0.0` と `tkinterdnd2==0.6.2`
 - リリース EXE をビルドする場合だけ PyInstaller 6.21.0
 
-## ソースから実行
+## インストールと実行
+
+### リリースアセットを使う
+
+[GitHub Release v1.0.0](https://github.com/NextWeb4/offline-utility-suite/releases/tag/v1.0.0) から必要なファイルを取得します。
+
+| 目的 | v1.0.0 アセット | 起動方法 |
+| --- | --- | --- |
+| フォルダーの保護/復元 | `folder-locker-v1.0.0-windows-x64.exe` | Windows x64 で EXE を実行 |
+| SRT の一括整理 | `srt-dedupe-v1.0.0-windows-x64.exe` | Windows x64 で EXE を実行 |
+| 字幕の比較/編集 | `srt-editor-v1.0.0.html` | ブラウザで直接開く |
+| 3 ツールをまとめて保存 | `offline-utility-suite-v1.0.0-windows-x64.zip` | 展開して必要なツールを選択 |
+
+選択したアセットを `SHA256SUMS.txt` と照合してください。EXE はデジタル署名されていないため、不明な発行元やウイルス対策ソフトの警告が表示される場合があります。
+
+### ソースから実行
 
 ```powershell
 py -3.12 -m venv .venv
@@ -88,7 +103,7 @@ python -m compileall -q src scripts tests
 .\tests\run_ui_smoke.ps1
 ```
 
-CI または対話 Windows desktop がない場合だけ `.\tests\run_ui_smoke.ps1 -SkipLaunch` を使います。独立した lint/format コマンドは見つかっていません。
+CI または対話可能な Windows デスクトップ環境がない場合だけ `.\tests\run_ui_smoke.ps1 -SkipLaunch` を使います。独立した lint/format コマンドは見つかっていません。
 
 テストは Folder Locker、SRT コアの整理、リリースメタデータ、Web エディターを対象とします。復元の根拠と限界は `docs/RECOVERY_NOTES.md`、既存の検証記録は `docs/TEST_REPORT.md` にあります。
 
@@ -115,7 +130,7 @@ release-assets\SHA256SUMS.txt
 
 サービス、ドライバー、ファイル関連付け、必須のレジストリ状態がないため MSI は作りません。EXE はデジタル署名されていないので、`SHA256SUMS.txt` で確認してください。
 
-`.github/workflows/release.yml` は `v*` タグで Python 3.12 を使い、`requirements-dev.txt` をインストールして、ビルドと `run_ui_smoke.ps1 -SkipLaunch` を実行します。その後、リポジトリトークンで該当する GitHub Release を作成または更新します。
+`.github/workflows/release.yml` は `v*` タグで Python 3.12 を使い、`requirements-dev.txt` をインストールして、ビルドと `run_ui_smoke.ps1 -SkipLaunch` を実行します。その後、リポジトリトークンで該当する GitHub リリースを作成または更新します。
 
 ## プロジェクト構成
 

@@ -49,7 +49,22 @@ All tools run offline. They do not upload files, call remote APIs, include telem
 - `cryptography==49.0.0` and `tkinterdnd2==0.6.2` from `requirements.txt`.
 - PyInstaller 6.21.0 only when building release executables.
 
-## Run from Source
+## Install and Run
+
+### Use a release asset
+
+Download the required file from [GitHub Release v1.0.0](https://github.com/NextWeb4/offline-utility-suite/releases/tag/v1.0.0).
+
+| Goal | v1.0.0 asset | Start |
+| --- | --- | --- |
+| Protect or restore a folder | `folder-locker-v1.0.0-windows-x64.exe` | Run the EXE on Windows x64 |
+| Clean SRT files in batches | `srt-dedupe-v1.0.0-windows-x64.exe` | Run the EXE on Windows x64 |
+| Compare and edit subtitles | `srt-editor-v1.0.0.html` | Open directly in a browser |
+| Keep all three portable tools | `offline-utility-suite-v1.0.0-windows-x64.zip` | Extract the archive and choose a tool |
+
+Verify the selected asset against `SHA256SUMS.txt`. The EXE files are not digitally signed and may trigger an unknown-publisher or antivirus warning.
+
+### Run from source
 
 ```powershell
 py -3.12 -m venv .venv

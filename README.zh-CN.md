@@ -49,7 +49,22 @@
 - `requirements.txt` 中的 `cryptography==49.0.0` 和 `tkinterdnd2==0.6.2`。
 - 只有构建 Release EXE 时才需要 PyInstaller 6.21.0。
 
-## 从源码运行
+## 安装与运行
+
+### 使用发布资产
+
+从 [GitHub Release v1.0.0](https://github.com/NextWeb4/offline-utility-suite/releases/tag/v1.0.0) 下载需要的文件。
+
+| 目标 | v1.0.0 资产 | 启动方式 |
+| --- | --- | --- |
+| 加密或恢复文件夹 | `folder-locker-v1.0.0-windows-x64.exe` | 在 Windows x64 上运行 EXE |
+| 批量清理 SRT | `srt-dedupe-v1.0.0-windows-x64.exe` | 在 Windows x64 上运行 EXE |
+| 对照和编辑字幕 | `srt-editor-v1.0.0.html` | 直接用浏览器打开 |
+| 保存三个便携工具 | `offline-utility-suite-v1.0.0-windows-x64.zip` | 解压后选择需要的工具 |
+
+请用 `SHA256SUMS.txt` 校验所选资产。EXE 未进行数字签名，可能触发未知发布者或杀毒软件警告。
+
+### 从源码运行
 
 ```powershell
 py -3.12 -m venv .venv
@@ -142,10 +157,10 @@ release-assets\SHA256SUMS.txt
 
 ## 维护与贡献
 
-- Folder Locker 行为保留在 `src/folder_locker/`，字幕清理保留在 `src/srt_dedupe/`，共享身份/设置保留在 `src/utility_suite/`，独立编辑器保留在 `web/srt-editor.html`；不要把核心规则移入 UI Callback。
+- Folder Locker 行为保留在 `src/folder_locker/`，字幕清理保留在 `src/srt_dedupe/`，共享身份/设置保留在 `src/utility_suite/`，独立编辑器保留在 `web/srt-editor.html`；不要把核心规则移入 UI 回调。
 - 修改容器/路径/ACL、SRT 编码/清理/备份或编辑器导入/转义/导出时，应增加针对性测试，然后运行 `unittest`、`compileall` 和适用的 UI/包冒烟。
 - 修改重建行为、依赖或发布声明前，请阅读[恢复说明](docs/RECOVERY_NOTES.md)、[开源审计](docs/OPEN_SOURCE_AUDIT.md)和[测试报告](docs/TEST_REPORT.md)。
-- 工具必须保持完全离线；文档事实变化时，同步更新三份 README、发布说明、第三方声明、版本资源、Workflow 和校验值。
+- 工具必须保持完全离线；文档事实变化时，同步更新三份 README、发布说明、第三方声明、版本资源、工作流和校验值。
 
 ## 作者
 
