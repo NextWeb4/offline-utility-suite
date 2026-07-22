@@ -1,4 +1,3 @@
-
 <p align="center">
   <a href="README.md"><img src="https://img.shields.io/badge/English-0969da?style=flat-square" alt="English"></a>
   <a href="README.zh-CN.md"><img src="https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-c8102e?style=flat-square" alt="简体中文"></a>
@@ -173,3 +172,5 @@ release-assets\SHA256SUMS.txt
 ## ライセンス
 
 プロジェクトのソースは [MIT License](LICENSE) で提供されます。配布コンポーネントの通知は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) にあり、Python、PyInstaller の bootloader exception、`cryptography`、Tcl/Tk、`tkinterdnd2`/tkDnD を含みます。
+
+

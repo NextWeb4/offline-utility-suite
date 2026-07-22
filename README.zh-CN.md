@@ -1,6 +1,3 @@
-
-
-
 <p align="center">
   <a href="README.md"><img src="https://img.shields.io/badge/English-0969da?style=flat-square" alt="English"></a>
   <a href="README.zh-CN.md"><img src="https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-c8102e?style=flat-square" alt="简体中文"></a>
@@ -175,3 +172,5 @@ release-assets\SHA256SUMS.txt
 ## 许可证
 
 项目源码使用 [MIT License](LICENSE)。打包组件声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)，包括 Python、PyInstaller Bootloader Exception、`cryptography`、Tcl/Tk 和 `tkinterdnd2`/tkDnD。
+
+
