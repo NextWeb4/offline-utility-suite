@@ -1,3 +1,6 @@
+
+
+
 from __future__ import annotations
 
 import unittest
@@ -14,7 +17,7 @@ class WebEditorStaticTests(unittest.TestCase):
         self.assertIn("localStorage.getItem('srtEditorLanguage')", self.html)
         self.assertIn("function toggleLanguage()", self.html)
         self.assertIn("HaoXiang Huang", self.html)
-        self.assertIn("didadida1688@gmail.com", self.html)
+        self.assertIn("Rays688888@Gmail.com", self.html)
         self.assertIn("https://nextweb4.github.io/", self.html)
 
     def test_subtitle_text_is_escaped_before_inner_html_render(self) -> None:

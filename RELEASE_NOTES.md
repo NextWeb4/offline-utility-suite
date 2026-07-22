@@ -1,3 +1,6 @@
+
+
+
 # Initial Clean Release v1.0.0
 
 ## 中文
@@ -15,7 +18,7 @@
 所有工具均支持中英文界面并离线运行。EXE 没有数字签名；这不是伪造或缺失元数据，作者、版权、产品名和版本信息已正确写入。请校验 SHA256 后使用。
 
 作者：HaoXiang Huang
-邮箱：didadida1688@gmail.com
+邮箱：Rays688888@Gmail.com
 主页：https://nextweb4.github.io/
 GitHub：https://github.com/NextWeb4
 
@@ -34,6 +37,6 @@ This is the first clean release reconstructed from HaoXiang Huang's original PyI
 Every tool is bilingual and runs offline. The EXE files are not digitally signed; author, copyright, product, and version metadata are present and accurate. Verify SHA256 before use.
 
 Author: HaoXiang Huang
-Email: didadida1688@gmail.com
+Email: Rays688888@Gmail.com
 Homepage: https://nextweb4.github.io/
 GitHub: https://github.com/NextWeb4

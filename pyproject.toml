@@ -1,3 +1,6 @@
+
+
+
 [build-system]
 requires = ["setuptools>=75"]
 build-backend = "setuptools.build_meta"
@@ -10,7 +13,7 @@ readme = "README.md"
 requires-python = ">=3.12,<3.15"
 license = { file = "LICENSE" }
 authors = [
-  { name = "HaoXiang Huang", email = "didadida1688@gmail.com" },
+  { name = "HaoXiang Huang", email = "Rays688888@Gmail.com" },
 ]
 dependencies = [
   "cryptography==49.0.0",
